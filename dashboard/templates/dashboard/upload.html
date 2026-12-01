@@ -1,0 +1,94 @@
+{% extends "dashboard/app_base.html" %}
+{% load static %}
+
+{% block title %}Upload Data · InsightBoard{% endblock %}
+{% block page_title %}Upload Data{% endblock %}
+{% block page_subtitle %}<div class="page-subtitle">Bring in a CSV, Excel, or Word file to build a dashboard</div>{% endblock %}
+
+{% block body %}
+<div class="dashboard-content" style="flex:1;">
+  <div class="upload-wrap">
+
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+
+    <div class="steps-row">
+      <div class="step-card">
+        <span class="step-num">1</span>
+        <div><h4>Upload a file</h4><p>CSV, Excel, or a Word document with a data table.</p></div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">2</span>
+        <div><h4>We analyze it</h4><p>Revenue, regions, products, and dates are detected automatically.</p></div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">3</span>
+        <div><h4>Explore &amp; ask</h4><p>View your dashboard and ask the AI assistant questions about it.</p></div>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="uploadForm">
+      {% csrf_token %}
+      <label class="dropzone" id="dropzone">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        </div>
+        <h3>Drag &amp; drop your file here</h3>
+        <p>or click to browse from your computer</p>
+        <div class="dz-formats">Supported formats: .csv, .xlsx, .docx — up to 8&nbsp;MB</div>
+        <div class="dz-file-row">
+          <span class="dz-filename" id="dzFilename" style="display:none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span></span>
+          </span>
+        </div>
+        <input type="file" name="data_file" id="fileInput" accept=".csv,.xlsx,.xls,.docx">
+      </label>
+
+      <div class="upload-actions">
+        <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Build my dashboard
+        </button>
+      </div>
+    </form>
+
+    {% if datasets %}
+    <div class="dataset-cards">
+      <h3>Previous uploads</h3>
+      <div class="dataset-card-list">
+        {% for ds in datasets %}
+        <div class="dataset-card-row">
+          <div class="file-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          </div>
+          <div class="ds-info">
+            <div class="ds-title">{{ ds.title }}</div>
+            <div class="ds-sub">{{ ds.uploaded_at|date:"M j, Y g:i A" }} · {{ ds.file_type|upper }}{% if ds.status == 'ready' %} · {{ ds.row_count }} rows{% endif %}</div>
+          </div>
+          <span class="status-pill {{ ds.status }}">{{ ds.get_status_display }}</span>
+          <div class="row-actions">
+            {% if ds.status == 'ready' %}
+            <a href="{% url 'dashboard:detail' ds.pk %}" class="btn btn-secondary" style="padding:8px 14px; font-size:13px;">View</a>
+            {% endif %}
+            <form method="post" action="{% url 'dashboard:delete' ds.pk %}" onsubmit="return confirm('Delete {{ ds.title|escapejs }}? This cannot be undone.');">
+              {% csrf_token %}
+              <button type="submit" class="btn-danger-ghost">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/upload.js' %}"></script>
+{% endblock %}

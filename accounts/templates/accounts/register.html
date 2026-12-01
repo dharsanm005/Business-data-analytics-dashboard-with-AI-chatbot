@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create account · InsightBoard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-brand">
+      <div class="brand-mark">
+        <span class="logo-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.1-2.8-2.8L7 14"/></svg>
+        </span>
+        InsightBoard
+      </div>
+
+      <div class="pitch">
+        <h1>Your first dashboard is three clicks away.</h1>
+        <p>Create your free account, upload a data file, and InsightBoard handles the analysis — no formulas, no setup, no spreadsheet expertise required.</p>
+
+        <div class="mock-card">
+          <div class="mock-row"><span>1. Create your account</span><span class="mock-value">✓</span></div>
+          <div class="mock-row"><span>2. Upload a CSV, Excel, or Word file</span><span class="mock-value">→</span></div>
+          <div class="mock-row"><span>3. Explore your dashboard + ask the AI</span><span class="mock-value">✨</span></div>
+        </div>
+      </div>
+
+      <div class="footnote">Your data stays in your own database — nothing is shared.</div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-card">
+        <h2>Create your account</h2>
+        <p class="subtitle">It only takes a minute.</p>
+
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="field">
+            <label for="id_first_name">Name</label>
+            {{ form.first_name }}
+            {{ form.first_name.errors }}
+          </div>
+          <div class="field">
+            <label for="id_email">Email</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+          </div>
+          <div class="field">
+            <label for="id_username">Username</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+          </div>
+          <div class="field">
+            <label for="id_password1">Password</label>
+            {{ form.password1 }}
+            {{ form.password1.errors }}
+            <span class="help-text">At least 8 characters — avoid common passwords.</span>
+          </div>
+          <div class="field">
+            <label for="id_password2">Confirm password</label>
+            {{ form.password2 }}
+            {{ form.password2.errors }}
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+
+        <div class="auth-switch">
+          Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

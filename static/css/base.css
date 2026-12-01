@@ -1,0 +1,167 @@
+/* ==========================================================================
+   InsightBoard — design tokens
+   Dark navy sidebar / white SaaS dashboard, blue accent, rounded + soft shadow
+   ========================================================================== */
+
+:root {
+  /* Brand blues */
+  --navy-900: #0a1530;
+  --navy-800: #0f1c3f;
+  --navy-700: #16264f;
+  --navy-600: #1d3161;
+  --blue-600: #3762f0;
+  --blue-500: #4d7bff;
+  --blue-100: #e9eefe;
+  --blue-50:  #f3f6ff;
+
+  /* Neutrals */
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --border: #e7eaf3;
+  --text-900: #161c2d;
+  --text-700: #3b4256;
+  --text-500: #6b7385;
+  --text-400: #99a1b3;
+
+  /* Status */
+  --success: #17a672;
+  --success-bg: #e8f9f2;
+  --danger: #e5484d;
+  --danger-bg: #fdeceb;
+  --warning: #f5a623;
+
+  /* Shape */
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 64, 0.05);
+  --shadow-md: 0 6px 20px rgba(16, 24, 64, 0.08);
+  --shadow-lg: 0 16px 40px rgba(16, 24, 64, 0.14);
+
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --sidebar-w: 260px;
+  --chat-w: 360px;
+  --topbar-h: 72px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text-900);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-900);
+  margin: 0;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--blue-500);
+  outline-offset: 2px;
+}
+
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #cfd6e6; border-radius: 10px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: transform .12s ease, box-shadow .12s ease, background .15s ease;
+}
+.btn svg { width: 18px; height: 18px; }
+.btn-primary {
+  background: var(--blue-600);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(55, 98, 240, .3);
+}
+.btn-primary:hover { background: #2c53da; transform: translateY(-1px); }
+.btn-secondary {
+  background: var(--card);
+  color: var(--text-700);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--blue-500); color: var(--blue-600); }
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid transparent;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.btn-danger-ghost:hover { background: var(--danger-bg); }
+.btn-block { width: 100%; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-700);
+}
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="password"] {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  background: #fbfcfe;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.field input:focus {
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 3px var(--blue-100);
+  outline: none;
+  background: #fff;
+}
+.field .help-text { font-size: 12px; color: var(--text-400); }
+.field .errorlist { list-style: none; padding: 0; margin: 4px 0 0; color: var(--danger); font-size: 12.5px; }
+
+.alert {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  margin-bottom: 14px;
+  border: 1px solid transparent;
+}
+.alert-success { background: var(--success-bg); color: #0d7a55; border-color: #bdeeda; }
+.alert-error { background: var(--danger-bg); color: #b3222b; border-color: #f6c6c8; }
+.alert-info { background: var(--blue-50); color: var(--blue-600); border-color: var(--blue-100); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-up { background: var(--success-bg); color: var(--success); }
+.badge-down { background: var(--danger-bg); color: var(--danger); }

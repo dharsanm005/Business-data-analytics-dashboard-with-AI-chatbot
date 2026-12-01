@@ -1,0 +1,204 @@
+{% extends "dashboard/app_base.html" %}
+{% load static dashboard_extras %}
+
+{% block title %}{{ dataset.title }} · InsightBoard{% endblock %}
+{% block page_title %}{{ dataset.title }}{% endblock %}
+{% block page_subtitle %}<div class="page-subtitle">Uploaded {{ dataset.uploaded_at|date:"M j, Y" }} · {{ dataset.row_count }} rows analyzed</div>{% endblock %}
+
+{% block topbar_actions %}
+  <button class="chat-toggle-btn" id="chatToggle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    Ask AI
+  </button>
+  <a href="{% url 'dashboard:upload' %}" class="btn btn-primary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+    New Upload
+  </a>
+{% endblock %}
+
+{% block body %}
+<div class="content-grid">
+  <div class="dashboard-content">
+
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+      {% for kpi in summary.kpis %}
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon">
+            {% if kpi.icon == 'dollar' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            {% elif kpi.icon == 'trend' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            {% elif kpi.icon == 'box' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/></svg>
+            {% elif kpi.icon == 'globe' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+            {% elif kpi.icon == 'user' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            {% else %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            {% endif %}
+          </div>
+          {% if kpi.delta is not None %}
+          <span class="badge {% if kpi.delta >= 0 %}badge-up{% else %}badge-down{% endif %}">
+            {% if kpi.delta >= 0 %}▲{% else %}▼{% endif %} {{ kpi.delta }}%
+          </span>
+          {% endif %}
+        </div>
+        <div class="kpi-label">{{ kpi.label }}</div>
+        <div class="kpi-value">{{ kpi.value|format_metric:kpi.format }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Revenue trend + donut -->
+    <div class="charts-row">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h3>Revenue Over Time</h3>
+            <div class="panel-sub">{{ summary.value_label }} by month</div>
+          </div>
+        </div>
+        {% if summary.revenue_trend.available %}
+        <div class="chart-wrap"><canvas id="revenueLineChart"></canvas></div>
+        {% else %}
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <div class="empty-title">No date column detected</div>
+          <div class="empty-sub">Include a date/order-date column in your file to see a revenue trend over time.</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h3>Sales Breakdown</h3>
+            <div class="panel-sub">By {{ summary.donut.field|default:"category" }}</div>
+          </div>
+        </div>
+        {% if summary.donut.available %}
+        <div class="chart-wrap short"><canvas id="salesDonutChart"></canvas></div>
+        {% else %}
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>
+          <div class="empty-title">No category column detected</div>
+          <div class="empty-sub">Add a product or category column to see this breakdown.</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Region bar + top products table -->
+    <div class="charts-row equal">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h3>Sales by Region</h3>
+            <div class="panel-sub">Top {{ summary.region_bar.labels|length }} by {{ summary.value_label }}</div>
+          </div>
+        </div>
+        {% if summary.region_bar.available %}
+        <div class="chart-wrap short"><canvas id="regionBarChart"></canvas></div>
+        {% else %}
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+          <div class="empty-title">No region column detected</div>
+          <div class="empty-sub">Add a region, state, or country column to see this chart.</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h3>Top {{ summary.top_table.field|default:"Products" }}</h3>
+            <div class="panel-sub">Ranked by {{ summary.value_label }}</div>
+          </div>
+        </div>
+        {% if summary.top_table.available %}
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>{{ summary.top_table.field }}</th>
+              {% if summary.top_table.has_quantity %}<th>Qty</th>{% endif %}
+              <th>Value</th>
+              <th style="width:90px;">Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in summary.top_table.rows %}
+            <tr>
+              <td class="rank">{{ forloop.counter }}</td>
+              <td class="name">{{ row.name }}</td>
+              {% if summary.top_table.has_quantity %}<td>{{ row.quantity|default_if_none:"—" }}</td>{% endif %}
+              <td>{{ row.value|format_metric:"currency" }}</td>
+              <td>
+                {{ row.share }}%
+                <div class="share-bar-track"><div class="share-bar-fill" style="width:{{ row.share }}%;"></div></div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+          <div class="empty-title">No product column detected</div>
+          <div class="empty-sub">Add a product, item, or category column to see your top performers.</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AI Chat panel -->
+  <aside class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <span class="bot-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+      </span>
+      <div>
+        <h3>AI Data Assistant</h3>
+        <div class="chat-status"><span class="dot"></span> Ready to answer questions</div>
+      </div>
+      <button class="chat-close-btn" id="chatClose" aria-label="Close chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="chat-messages scroll-thin" id="chatMessages" data-send-url="{% url 'chatbot:send' dataset.pk %}">
+      <div class="chat-empty" id="chatEmptyState">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <div class="chat-empty-title">Ask about your data</div>
+        <div class="chat-empty-sub">I can see your KPIs, trends, and full dataset sample.</div>
+        <div class="suggested-chips">
+          <button type="button" class="chip" data-question="What's my total revenue and how is it trending?">What's my total revenue and how is it trending?</button>
+          <button type="button" class="chip" data-question="Which region or product is performing best?">Which region or product is performing best?</button>
+          <button type="button" class="chip" data-question="Summarize the key takeaways from this data.">Summarize the key takeaways from this data.</button>
+        </div>
+      </div>
+    </div>
+
+    <form class="chat-input-row" id="chatForm">
+      {% csrf_token %}
+      <textarea id="chatInput" rows="1" placeholder="Ask a question about your data..."></textarea>
+      <button type="submit" class="chat-send-btn" id="chatSendBtn" aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </form>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ summary|json_script:"summary-data" }}
+{{ chat_history|json_script:"chat-history-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}
